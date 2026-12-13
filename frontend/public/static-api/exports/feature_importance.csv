@@ -1,0 +1,51 @@
+feature,mutual_info,abs_correlation,l1_coef,rf_gini,in_forward_12,in_backward_12,composite_score
+MagType: EG,0.11445,0.5006,2.5697,0.11529,True,True,0.8825
+BEGIN_LON,0.10348,0.1819,0.0,0.10913,True,True,0.5535
+wind_magnitude_knots,0.08827,0.3229,0.0698,0.05993,False,False,0.4876
+Event: Thunderstorm Wind,0.07603,0.3937,0.0,0.05727,False,False,0.4869
+Event: Strong Wind,0.01655,0.1995,4.8484,0.02654,True,True,0.4433
+MagType: NONE,0.0643,0.3465,0.7533,0.02887,True,False,0.4149
+BEGIN_LAT,0.0836,0.0612,0.1249,0.07455,True,True,0.3813
+is_wind_event,0.06205,0.3465,0.0,0.03144,True,True,0.3768
+has_coordinates,0.06043,0.2994,0.3133,0.02823,False,True,0.3589
+Event: Tornado,0.00758,0.1341,3.1731,0.03005,False,False,0.3123
+Event: Lightning,0.00676,0.0795,4.2121,0.00714,False,False,0.2871
+has_magnitude,0.03831,0.2693,0.0,0.01288,True,False,0.2461
+State: ILLINOIS,0.00673,0.0969,2.6651,0.02018,False,False,0.2443
+begin_hour_float,0.04791,0.1482,0.0144,0.02893,False,False,0.2421
+Event: Drought,0.02061,0.1235,2.5227,0.0016,False,True,0.2402
+Event: Marine Thunderstorm Wind,0.00863,0.0995,2.8517,0.00809,False,False,0.2331
+Event: Hurricane (Typhoon),0.0,0.0421,3.8007,0.00255,False,False,0.2225
+State: KANSAS,0.00898,0.0904,2.4673,0.01135,False,False,0.2166
+Event: Excessive Heat,0.00603,0.114,2.6319,0.00138,False,False,0.2088
+State: NEW YORK,0.01014,0.1523,1.6155,0.0122,False,True,0.208
+hour_sin,0.03462,0.1462,0.0107,0.02473,False,False,0.2028
+Event: Heat,0.00926,0.1111,2.277,0.00112,False,False,0.1955
+MagType: MG,0.01361,0.1466,0.0,0.04027,True,False,0.1903
+State: PUERTO RICO,0.00779,0.0898,2.0839,0.00641,False,False,0.1832
+Event: Wildfire,0.00521,0.0241,2.5361,0.00319,False,False,0.1611
+hail_magnitude_in,0.02267,0.064,0.6925,0.01897,True,True,0.1583
+hour_cos,0.03624,0.0533,0.0037,0.02354,False,False,0.157
+Event: Tropical Storm,0.0,0.0341,2.3625,0.00377,False,False,0.147
+Event: Winter Weather,0.01546,0.1233,0.83,0.0011,False,False,0.1405
+Event: Heavy Snow,0.01173,0.11,1.0432,0.00057,True,False,0.1356
+State: GEORGIA,0.01285,0.139,0.3484,0.00885,False,False,0.1346
+State: VIRGINIA,0.00041,0.1219,0.9189,0.01045,False,False,0.1318
+State: MINNESOTA,0.00304,0.0681,1.6077,0.00309,False,False,0.1302
+State: COLORADO,0.00601,0.0823,1.4273,0.00082,False,False,0.1296
+month_cos,0.01146,0.1508,0.0474,0.01178,False,True,0.1283
+State: MISSISSIPPI,0.00526,0.0784,1.1389,0.00769,False,False,0.126
+month_num,0.01726,0.1081,0.0368,0.01471,True,False,0.1255
+State: PENNSYLVANIA,0.00094,0.1106,1.0486,0.00578,False,False,0.1239
+State: IOWA,0.0,0.0799,1.4064,0.00424,False,False,0.1216
+State: NEW HAMPSHIRE,0.0,0.0268,1.9161,0.00368,False,False,0.1202
+State: MONTANA,0.0,0.0766,1.4035,0.0023,False,False,0.1156
+is_hail_event,0.01111,0.1096,0.4472,0.00494,True,True,0.1128
+State: ARKANSAS,0.0,0.0534,1.3383,0.00287,False,False,0.1019
+Event: Debris Flow,0.0068,0.0266,1.3908,0.00041,False,False,0.1007
+State: GULF OF MEXICO,0.0034,0.0769,0.9144,0.00204,False,False,0.0974
+State: NORTH CAROLINA,0.00875,0.0901,0.4675,0.00356,False,False,0.0959
+Event: Cold/Wind Chill,0.00451,0.0624,1.0114,0.00015,False,False,0.0935
+Event: Flash Flood,0.0,0.018,1.3072,0.00713,False,False,0.0919
+Month: January,0.01118,0.1135,0.0,0.00205,False,True,0.0855
+State: WEST VIRGINIA,0.00237,0.0607,0.805,0.00333,False,False,0.0842

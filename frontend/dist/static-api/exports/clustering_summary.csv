@@ -1,0 +1,6 @@
+method,key,silhouette,n_clusters,sample_count,noise_count,runtime_sec
+K-Means (k=7),kmeans,0.3133,7,69802,0,0.637
+DBSCAN (eps=1.4),dbscan,0.2126,14,6000,991,0.505
+Spectral Clustering (k=7),spectral,0.2437,7,2000,0,0.229
+Ward Agglomerative (k=7),ward,0.3051,7,2500,0,0.149
+Complete-Linkage Hierarchical (k=7),complete,0.2425,7,2500,0,0.147

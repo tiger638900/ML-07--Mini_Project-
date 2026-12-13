@@ -1,0 +1,5 @@
+model,original_dim,pca_dim,original_f1,pca_f1,original_roc_auc,pca_roc_auc,original_accuracy,pca_accuracy,original_time_sec,pca_time_sec
+Logistic Regression,144,34,0.728,0.6806,0.9202,0.8722,0.8567,0.834,0.535,0.048
+KNN (k=15),144,34,0.6783,0.6727,0.8861,0.8761,0.8442,0.8384,0.004,0.004
+Random Forest,144,34,0.7612,0.7261,0.9325,0.9099,0.8832,0.8649,0.454,1.315
+MLP Neural Network,144,34,0.7514,0.7254,0.9231,0.9099,0.8723,0.8607,5.692,4.509

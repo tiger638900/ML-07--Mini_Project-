@@ -1,9 +1,20 @@
-/** API client for STORMVAULT FastAPI backend. */
+/** API client for STORMVAULT (uses FastAPI in local dev, static-api JSON/CSV in production builds). */
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+const USE_STATIC = import.meta.env.PROD && !import.meta.env.VITE_API_BASE;
+
+const STATIC_MAP = {
+  '/overview': '/static-api/overview.json',
+  '/models/classification': '/static-api/classification.json',
+  '/models/regression': '/static-api/regression.json',
+  '/clustering/results': '/static-api/clustering.json',
+  '/features/importance': '/static-api/features_importance.json',
+  '/features/pca': '/static-api/features_pca.json',
+};
 
 async function request(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const url = USE_STATIC && STATIC_MAP[path] ? STATIC_MAP[path] : `${API_BASE}${path}`;
+  const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   });
@@ -54,5 +65,6 @@ export const api = {
     request(`/history${id !== null ? `?id=${id}` : ''}`, {
       method: 'DELETE',
     }),
-  exportUrl: (reportName) => `${API_BASE}/export/${reportName}`,
+  exportUrl: (reportName) =>
+    USE_STATIC ? `/static-api/exports/${reportName}` : `${API_BASE}/export/${reportName}`,
 };
