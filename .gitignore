@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+backend/database/*.db
+models/*.joblib
+*.csv
+!frontend/public/static-api/exports/*.csv
+!frontend/dist/static-api/exports/*.csv
+.vercel
