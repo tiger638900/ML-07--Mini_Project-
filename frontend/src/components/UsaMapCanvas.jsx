@@ -19,22 +19,29 @@ export const HAZARD_COLORS = {
 };
 
 export const CAMERA_PRESETS = {
-  full: { label: 'Full USA', pos: [0, 14.5, 16.5], target: [0, 0.3, 0.4] },
-  alley: { label: 'Tornado Alley', pos: [-1.5, 6.8, 7.6], target: [-0.8, 0.5, 1.2] },
-  east: { label: 'East Coast', pos: [10.5, 7.5, 8.2], target: [6.0, 0.5, -0.2] },
-  midwest: { label: 'Midwest', pos: [2.2, 7.2, 6.2], target: [1.5, 0.5, -1.2] },
-  top: { label: 'Top-Down 2.5D', pos: [0, 21.5, 2.2], target: [0, 0, 0] },
+  full: { label: 'USA Overview', pos: [0, 13.5, 14.5], target: [0, 0.2, 0.3] },
+  alley: { label: 'Central Plains', pos: [-1.2, 7.2, 7.8], target: [-0.7, 0.3, 1.0] },
+  east: { label: 'East Coast', pos: [9.5, 7.6, 8.0], target: [5.5, 0.3, -0.2] },
+  top: { label: 'Top-Down', pos: [0, 20.0, 2.0], target: [0, 0, 0] },
 };
 
-function interpolateHeatColor(t) {
+// States large enough for permanent clean abbreviation labels without overlap
+const MAJOR_LABEL_STATES = new Set([
+  'WA', 'OR', 'CA', 'NV', 'ID', 'MT', 'WY', 'UT', 'AZ', 'CO', 'NM',
+  'ND', 'SD', 'NE', 'KS', 'OK', 'TX', 'MN', 'IA', 'MO', 'AR', 'LA',
+  'WI', 'IL', 'MI', 'IN', 'OH', 'KY', 'TN', 'MS', 'AL', 'GA', 'FL',
+  'SC', 'NC', 'VA', 'PA', 'NY', 'ME', 'AK', 'HI',
+]);
+
+function interpolateChoroplethColor(t) {
   const c = new THREE.Color();
   const clamped = Math.max(0, Math.min(1, t));
-  if (clamped < 0.33) {
-    c.lerpColors(new THREE.Color('#13213c'), new THREE.Color('#0284c7'), clamped / 0.33);
-  } else if (clamped < 0.68) {
-    c.lerpColors(new THREE.Color('#0284c7'), new THREE.Color('#22d3ee'), (clamped - 0.33) / 0.35);
+  if (clamped < 0.35) {
+    c.lerpColors(new THREE.Color('#162238'), new THREE.Color('#0c4a6e'), clamped / 0.35);
+  } else if (clamped < 0.7) {
+    c.lerpColors(new THREE.Color('#0c4a6e'), new THREE.Color('#0284c7'), (clamped - 0.35) / 0.35);
   } else {
-    c.lerpColors(new THREE.Color('#22d3ee'), new THREE.Color('#f59e0b'), (clamped - 0.68) / 0.32);
+    c.lerpColors(new THREE.Color('#0284c7'), new THREE.Color('#f59e0b'), (clamped - 0.7) / 0.3);
   }
   return c;
 }
@@ -91,7 +98,6 @@ function buildStateGeometries() {
       }
       shapes.push(shape);
 
-      // 3D border loop in XZ plane (y=0 local; shifted by state height)
       const loopPts = pts2d.map((v) => [v.x, 0, -v.y]);
       loopPts.push([pts2d[0].x, 0, -pts2d[0].y]);
       borderLoops.push(loopPts);
@@ -99,12 +105,10 @@ function buildStateGeometries() {
 
     if (!shapes.length) continue;
 
+    // Zero outward bevel prevents neighboring states from overlapping/clipping along borders
     const geometry = new THREE.ExtrudeGeometry(shapes, {
       depth: 1.0,
-      bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.012,
-      bevelSegments: 2,
+      bevelEnabled: false,
       curveSegments: 4,
     });
 
@@ -133,6 +137,7 @@ function StateMesh({
   isSelected,
   isHovered,
   showLabels,
+  flatBase,
   onHover,
   onSelect,
 }) {
@@ -140,41 +145,72 @@ function StateMesh({
   const borderGroupRef = useRef();
   const labelRef = useRef();
 
-  const baseColor = useMemo(() => interpolateHeatColor(heatNorm), [heatNorm]);
+  const materials = useMemo(() => {
+    const topColor = isSelected
+      ? new THREE.Color('#0ea5e9')
+      : flatBase
+      ? new THREE.Color('#131d31')
+      : interpolateChoroplethColor(heatNorm);
+
+    const topMat = new THREE.MeshStandardMaterial({
+      color: topColor,
+      roughness: 0.52,
+      metalness: 0.16,
+      emissive: isSelected ? '#0284c7' : isHovered ? '#1e3a5f' : '#060c18',
+      emissiveIntensity: isSelected ? 0.38 : isHovered ? 0.35 : 0.12,
+    });
+
+    // Darker architectural side walls create crisp step contrast between states
+    const sideMat = new THREE.MeshStandardMaterial({
+      color: isSelected ? '#0369a1' : '#0a1220',
+      roughness: 0.72,
+      metalness: 0.3,
+    });
+
+    return [topMat, sideMat];
+  }, [heatNorm, isSelected, isHovered, flatBase]);
+
+  useEffect(() => {
+    return () => {
+      materials.forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   useFrame((_, delta) => {
-    const step = Math.min(1, delta * 7);
+    const step = Math.min(1, delta * 8);
     if (meshRef.current) {
       const nextH = THREE.MathUtils.lerp(meshRef.current.scale.z, targetHeight, step);
       meshRef.current.scale.z = nextH;
       if (borderGroupRef.current) {
-        borderGroupRef.current.position.y = nextH + 0.022;
+        borderGroupRef.current.position.y = nextH + 0.008;
       }
       if (labelRef.current) {
-        labelRef.current.position.y = nextH + 0.24;
+        labelRef.current.position.y = nextH + 0.12;
       }
     }
   });
 
-  const tinyLabelStates = new Set(['RI', 'DE', 'DC', 'CT', 'NJ', 'MA', 'MD', 'NH', 'VT']);
   const abbr = stats?.abbr || item.name.slice(0, 2);
+  const shouldShowLabel =
+    showLabels && stats && (MAJOR_LABEL_STATES.has(abbr) || isSelected || isHovered);
 
   return (
     <group>
       <mesh
         ref={meshRef}
         geometry={item.geometry}
+        material={materials}
         rotation={[-Math.PI / 2, 0, 0]}
         scale={[1, 1, targetHeight]}
         castShadow
         receiveShadow
         onPointerOver={(e) => {
           e.stopPropagation();
-          onHover({ name: item.name, stats, clientX: e.clientX, clientY: e.clientY });
+          onHover({ name: item.name, stats });
         }}
         onPointerMove={(e) => {
           e.stopPropagation();
-          onHover({ name: item.name, stats, clientX: e.clientX, clientY: e.clientY });
+          onHover({ name: item.name, stats });
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -184,37 +220,31 @@ function StateMesh({
           e.stopPropagation();
           onSelect(isSelected ? null : item.name);
         }}
-      >
-        <meshStandardMaterial
-          color={isSelected ? '#38bdf8' : baseColor}
-          roughness={0.38}
-          metalness={0.28}
-          emissive={isSelected ? '#0ea5e9' : isHovered ? '#22d3ee' : '#081226'}
-          emissiveIntensity={isSelected ? 0.45 : isHovered ? 0.28 : 0.18}
-        />
-      </mesh>
+      />
 
-      <group ref={borderGroupRef} position={[0, targetHeight + 0.022, 0]}>
+      <group ref={borderGroupRef} position={[0, targetHeight + 0.008, 0]}>
         {item.borderLoops.map((pts, idx) => (
           <Line
             key={idx}
             points={pts}
-            color={isSelected ? '#facc15' : isHovered ? '#67e8f9' : '#38bdf8'}
-            lineWidth={isSelected ? 1.8 : 0.85}
+            color={isSelected ? '#fde047' : isHovered ? '#67e8f9' : '#64748b'}
+            lineWidth={isSelected ? 2.2 : isHovered ? 1.8 : 1.1}
             transparent
-            opacity={isSelected ? 0.95 : isHovered ? 0.85 : 0.35}
+            opacity={isSelected || isHovered ? 1.0 : 0.78}
           />
         ))}
       </group>
 
-      {showLabels && stats && !tinyLabelStates.has(abbr) && (
-        <group ref={labelRef} position={[item.centroid[0], targetHeight + 0.24, item.centroid[1]]}>
-          <Html center distanceFactor={16} style={{ pointerEvents: 'none' }}>
+      {shouldShowLabel && (
+        <group ref={labelRef} position={[item.centroid[0], targetHeight + 0.12, item.centroid[1]]}>
+          <Html center distanceFactor={15} style={{ pointerEvents: 'none' }}>
             <span
-              className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold tracking-tight select-none ${
+              className={`px-1 py-0.5 rounded text-[9px] font-mono font-semibold select-none ${
                 isSelected
-                  ? 'bg-amber-400 text-slate-950 shadow'
-                  : 'bg-[#0b101b]/80 text-slate-200 border border-slate-700/70'
+                  ? 'bg-amber-400 text-slate-950 shadow-md'
+                  : isHovered
+                  ? 'bg-cyan-400 text-slate-950 shadow-md'
+                  : 'text-slate-200/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]'
               }`}
             >
               {abbr}
@@ -226,7 +256,7 @@ function StateMesh({
   );
 }
 
-function StormSpikes({ points, projection, stateHeightByAbbr }) {
+function StormMarkers({ points, projection, stateHeightByAbbr }) {
   const meshRef = useRef();
   const maxCount = Math.max(1, points.length);
 
@@ -237,9 +267,9 @@ function StormSpikes({ points, projection, stateHeightByAbbr }) {
       if (!p) continue;
       const x = p[0] * MAP_SCALE;
       const z = p[1] * MAP_SCALE;
-      const baseH = stateHeightByAbbr.get(pt.st) ?? 0.22;
+      const baseH = stateHeightByAbbr.get(pt.st) ?? 0.16;
       const usd = pt.usd && pt.usd > 0 ? pt.usd : 0;
-      const spikeH = usd > 0 ? 0.14 + Math.log1p(usd) * 0.075 : 0.08;
+      const spikeH = usd > 0 ? 0.12 + Math.log1p(usd) * 0.055 : 0.09;
       const color = new THREE.Color(HAZARD_COLORS[pt.hz] || HAZARD_COLORS.Other);
       out.push({ x, z, baseH, spikeH, color });
     }
@@ -250,7 +280,7 @@ function StormSpikes({ points, projection, stateHeightByAbbr }) {
     if (!meshRef.current) return;
     const dummy = new THREE.Object3D();
     projectedData.forEach((d, i) => {
-      dummy.position.set(d.x, d.baseH + d.spikeH / 2 + 0.02, d.z);
+      dummy.position.set(d.x, d.baseH + d.spikeH / 2 + 0.01, d.z);
       dummy.scale.set(1, d.spikeH, 1);
       dummy.updateMatrix();
       meshRef.current.setMatrixAt(i, dummy.matrix);
@@ -267,66 +297,9 @@ function StormSpikes({ points, projection, stateHeightByAbbr }) {
 
   return (
     <instancedMesh ref={meshRef} args={[null, null, maxCount]}>
-      <cylinderGeometry args={[0.018, 0.036, 1, 6]} />
-      <meshStandardMaterial
-        color="#ffffff"
-        roughness={0.25}
-        metalness={0.2}
-        emissive="#1e293b"
-        emissiveIntensity={0.45}
-      />
+      <cylinderGeometry args={[0.02, 0.032, 1, 8]} />
+      <meshStandardMaterial color="#ffffff" roughness={0.25} metalness={0.15} />
     </instancedMesh>
-  );
-}
-
-function MajorShockwaveRings({ points, projection, stateHeightByAbbr }) {
-  const groupRef = useRef();
-
-  const rings = useMemo(() => {
-    return points
-      .filter((pt) => (pt.usd || 0) >= 1_000_000)
-      .slice(0, 35)
-      .map((pt, idx) => {
-        const p = projection([pt.lon, pt.lat]);
-        if (!p) return null;
-        return {
-          id: idx,
-          x: p[0] * MAP_SCALE,
-          z: p[1] * MAP_SCALE,
-          y: (stateHeightByAbbr.get(pt.st) ?? 0.25) + 0.03,
-          color: HAZARD_COLORS[pt.hz] || '#f43f5e',
-          phase: idx * 0.45,
-        };
-      })
-      .filter(Boolean);
-  }, [points, projection, stateHeightByAbbr]);
-
-  useFrame(({ clock }) => {
-    if (!groupRef.current) return;
-    const t = clock.getElapsedTime();
-    groupRef.current.children.forEach((child, idx) => {
-      const r = rings[idx];
-      if (!r) return;
-      const cycle = (t * 0.8 + r.phase) % 1;
-      const scale = 0.6 + cycle * 1.9;
-      child.scale.set(scale, scale, 1);
-      if (child.material) {
-        child.material.opacity = (1 - cycle) * 0.8;
-      }
-    });
-  });
-
-  if (!rings.length) return null;
-
-  return (
-    <group ref={groupRef}>
-      {rings.map((r) => (
-        <mesh key={r.id} position={[r.x, r.y, r.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.07, 0.115, 24]} />
-          <meshBasicMaterial color={r.color} transparent opacity={0.75} side={THREE.DoubleSide} />
-        </mesh>
-      ))}
-    </group>
   );
 }
 
@@ -335,6 +308,7 @@ function EpisodeArcsLayer({ arcs, projection, stateHeightByAbbr }) {
 
   const preparedArcs = useMemo(() => {
     return arcs
+      .slice(0, 18) // Keep trajectories uncluttered and legible
       .map((arc, idx) => {
         const p1 = projection([arc.from_lon, arc.from_lat]);
         const p2 = projection([arc.to_lon, arc.to_lat]);
@@ -345,24 +319,26 @@ function EpisodeArcsLayer({ arcs, projection, stateHeightByAbbr }) {
         const x2 = p2[0] * MAP_SCALE;
         const z2 = p2[1] * MAP_SCALE;
 
-        const y1 = (stateHeightByAbbr.get(arc.from_state) ?? 0.28) + 0.08;
-        const y2 = (stateHeightByAbbr.get(arc.to_state) ?? 0.28) + 0.08;
+        const y1 = (stateHeightByAbbr.get(arc.from_state) ?? 0.16) + 0.04;
+        const y2 = (stateHeightByAbbr.get(arc.to_state) ?? 0.16) + 0.04;
         const dist = Math.hypot(x2 - x1, z2 - z1);
-        const peakY = Math.max(y1, y2) + 0.55 + dist * 0.35;
+        const peakY = Math.max(y1, y2) + 0.55 + dist * 0.42;
 
         const curve = new THREE.QuadraticBezierCurve3(
           new THREE.Vector3(x1, y1, z1),
           new THREE.Vector3((x1 + x2) / 2, peakY, (z1 + z2) / 2),
           new THREE.Vector3(x2, y2, z2)
         );
-        const curvePts = curve.getPoints(28).map((v) => [v.x, v.y, v.z]);
+        const curvePts = curve.getPoints(32).map((v) => [v.x, v.y, v.z]);
         return {
           id: arc.episode_id,
           curve,
           curvePts,
+          start: [x1, y1, z1],
+          end: [x2, y2, z2],
           color: HAZARD_COLORS[arc.hazard] || '#22d3ee',
-          speed: 0.22 + (idx % 5) * 0.04,
-          offset: (idx * 0.17) % 1,
+          speed: 0.28 + (idx % 4) * 0.04,
+          offset: (idx * 0.19) % 1,
         };
       })
       .filter(Boolean);
@@ -374,8 +350,7 @@ function EpisodeArcsLayer({ arcs, projection, stateHeightByAbbr }) {
       const orb = pulseRefs.current[idx];
       if (!orb) return;
       const u = (t * a.speed + a.offset) % 1;
-      const pos = a.curve.getPoint(u);
-      orb.position.copy(pos);
+      orb.position.copy(a.curve.getPoint(u));
     });
   });
 
@@ -385,19 +360,21 @@ function EpisodeArcsLayer({ arcs, projection, stateHeightByAbbr }) {
     <group>
       {preparedArcs.map((a, idx) => (
         <group key={a.id}>
-          <Line
-            points={a.curvePts}
-            color={a.color}
-            lineWidth={1.35}
-            transparent
-            opacity={0.55}
-          />
+          <Line points={a.curvePts} color={a.color} lineWidth={1.8} transparent opacity={0.75} />
+          <mesh position={a.start}>
+            <sphereGeometry args={[0.045, 10, 10]} />
+            <meshBasicMaterial color={a.color} />
+          </mesh>
+          <mesh position={a.end}>
+            <sphereGeometry args={[0.045, 10, 10]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
           <mesh
             ref={(el) => {
               pulseRefs.current[idx] = el;
             }}
           >
-            <sphereGeometry args={[0.055, 10, 10]} />
+            <sphereGeometry args={[0.06, 12, 12]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
         </group>
@@ -423,7 +400,7 @@ function CameraRig({ presetKey, controlsRef }) {
     const preset = CAMERA_PRESETS[presetKey] || CAMERA_PRESETS.full;
     const targetPos = new THREE.Vector3(...preset.pos);
     const targetLook = new THREE.Vector3(...preset.target);
-    const step = Math.min(1, delta * 4.5);
+    const step = Math.min(1, delta * 5);
     camera.position.lerp(targetPos, step);
     controlsRef.current.target.lerp(targetLook, step);
     controlsRef.current.update();
@@ -437,9 +414,9 @@ function CameraRig({ presetKey, controlsRef }) {
       ref={controlsRef}
       enableDamping
       dampingFactor={0.07}
-      minDistance={4.5}
-      maxDistance={32}
-      maxPolarAngle={Math.PI / 2.08}
+      minDistance={5}
+      maxDistance={30}
+      maxPolarAngle={Math.PI / 2.15}
       onStart={() => {
         glidedRef.current = false;
       }}
@@ -449,6 +426,7 @@ function CameraRig({ presetKey, controlsRef }) {
 
 export default function UsaMapCanvas({
   mapData,
+  viewMode,
   metricMode,
   selectedState,
   hoveredState,
@@ -456,14 +434,13 @@ export default function UsaMapCanvas({
   onSelectState,
   visiblePoints,
   visibleArcs,
-  showSpikes,
-  showArcs,
   showLabels,
-  showRings,
   cameraPreset,
 }) {
   const controlsRef = useRef();
   const { projection, states: geoStates } = useMemo(() => buildStateGeometries(), []);
+
+  const isFlatBase = viewMode !== 'states';
 
   const { stateMetrics, stateHeightByAbbr } = useMemo(() => {
     const rawMap = mapData?.states || {};
@@ -484,44 +461,54 @@ export default function UsaMapCanvas({
       else val = (s.positive_rate || 0) * 100;
 
       const norm = Math.max(0, Math.min(1, val / maxVal));
-      const height = 0.14 + norm * 1.15;
+      // Controlled, structured step height so tall states never obscure neighboring states
+      const height = isFlatBase ? 0.16 : 0.15 + norm * 0.62;
       byName.set(name, { stats: s, norm, height });
       byAbbr.set(s.abbr, height);
     }
     return { stateMetrics: byName, stateHeightByAbbr: byAbbr };
-  }, [mapData, metricMode]);
+  }, [mapData, metricMode, isFlatBase]);
+
+  // In 'states' mode show only top major $5M+ landmarks; in 'hotspots' show filtered spikes cleanly
+  const displayedPoints = useMemo(() => {
+    if (viewMode === 'states') {
+      return visiblePoints.filter((p) => (p.usd || 0) >= 5_000_000).slice(0, 60);
+    }
+    if (viewMode === 'hotspots') {
+      return visiblePoints.slice(0, 900);
+    }
+    return [];
+  }, [viewMode, visiblePoints]);
 
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: CAMERA_PRESETS.full.pos, fov: 42 }}
+      camera={{ position: CAMERA_PRESETS.full.pos, fov: 40 }}
       gl={{ antialias: true }}
       onPointerMissed={() => onSelectState(null)}
     >
-      <color attach="background" args={['#070b14']} />
-      <fog attach="fog" args={['#070b14', 24, 48]} />
+      <color attach="background" args={['#080d18']} />
 
-      {/* Studio Three-Point Lighting */}
-      <ambientLight intensity={0.48} />
+      {/* Clean Architectural Studio Lighting */}
+      <hemisphereLight args={['#cbd5e1', '#0f172a', 0.65]} />
       <directionalLight
-        position={[12, 20, 12]}
-        intensity={1.35}
-        color="#f8fafc"
+        position={[10, 18, 12]}
+        intensity={1.25}
+        color="#ffffff"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <directionalLight position={[-14, 10, -10]} intensity={0.75} color="#22d3ee" />
-      <pointLight position={[0, 8, 2]} intensity={0.55} color="#a78bfa" />
+      <directionalLight position={[-12, 10, -8]} intensity={0.45} color="#38bdf8" />
 
-      {/* Ground Pedestal & Subtle Coordinate Grid */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[64, 64]} />
-        <meshStandardMaterial color="#060a12" roughness={0.9} metalness={0.1} />
+      {/* Ground Map Pedestal */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]} receiveShadow>
+        <planeGeometry args={[52, 52]} />
+        <meshStandardMaterial color="#070b14" roughness={0.95} metalness={0.05} />
       </mesh>
-      <gridHelper args={[36, 36, '#1e293b', '#0f172a']} position={[0, 0.002, 0]} />
+      <gridHelper args={[32, 32, '#1e293b', '#0f172a']} position={[0, 0.001, 0]} />
 
-      {/* Extruded 3D US States */}
+      {/* Extruded US States with Sharp Edge Borders */}
       {geoStates.map((item) => {
         const entry = stateMetrics.get(item.name);
         return (
@@ -529,37 +516,29 @@ export default function UsaMapCanvas({
             key={item.name}
             item={item}
             stats={entry?.stats}
-            targetHeight={entry?.height ?? 0.14}
+            targetHeight={entry?.height ?? 0.15}
             heatNorm={entry?.norm ?? 0}
             isSelected={selectedState === item.name}
             isHovered={hoveredState?.name === item.name}
             showLabels={showLabels}
+            flatBase={isFlatBase}
             onHover={onHoverState}
             onSelect={onSelectState}
           />
         );
       })}
 
-      {/* 3D Storm Spikes */}
-      {showSpikes && (
-        <StormSpikes
-          points={visiblePoints}
+      {/* Structured Storm Markers */}
+      {displayedPoints.length > 0 && (
+        <StormMarkers
+          points={displayedPoints}
           projection={projection}
           stateHeightByAbbr={stateHeightByAbbr}
         />
       )}
 
-      {/* Pulsing $1M+ Shockwave Rings */}
-      {showRings && (
-        <MajorShockwaveRings
-          points={visiblePoints}
-          projection={projection}
-          stateHeightByAbbr={stateHeightByAbbr}
-        />
-      )}
-
-      {/* Animated Real Episode Storm Arcs */}
-      {showArcs && (
+      {/* Clean Real NOAA Episode Progression Arcs */}
+      {viewMode === 'arcs' && (
         <EpisodeArcsLayer
           arcs={visibleArcs}
           projection={projection}
