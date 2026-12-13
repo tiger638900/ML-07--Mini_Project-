@@ -32,6 +32,31 @@ export const CLUSTER_COLORS = [
   '#f87171',
 ];
 
+export const DARK_TOOLTIP_STYLE = {
+  contentStyle: {
+    backgroundColor: '#0b101b',
+    border: '1px solid #334155',
+    borderRadius: '8px',
+    fontSize: '11px',
+    color: '#f1f5f9',
+    boxShadow: '0 10px 25px rgba(0,0,0,0.45)',
+  },
+  itemStyle: {
+    color: '#e2e8f0',
+    padding: '2px 0',
+  },
+  labelStyle: {
+    color: '#22d3ee',
+    fontWeight: 600,
+    marginBottom: '2px',
+  },
+  cursor: {
+    fill: 'rgba(34, 211, 238, 0.08)',
+    stroke: '#475569',
+    strokeWidth: 1,
+  },
+};
+
 export function formatNumber(val) {
   if (val === null || val === undefined || Number.isNaN(val)) return '—';
   return Number(val).toLocaleString('en-US');

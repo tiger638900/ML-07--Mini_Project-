@@ -15,7 +15,7 @@ import {
   YAxis,
 } from 'recharts';
 import { api } from '../services/api';
-import { formatMetric, formatPct } from '../utils/formatters';
+import { DARK_TOOLTIP_STYLE, formatMetric, formatPct } from '../utils/formatters';
 
 export default function FeatureLabPage({ features, pca }) {
   const [importanceView, setImportanceView] = useState('combined');
@@ -127,7 +127,7 @@ export default function FeatureLabPage({ features, pca }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
                 <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                 <YAxis type="category" dataKey="feature" width={200} tick={{ fill: '#cbd5e1', fontSize: 10 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Bar
                   dataKey={
                     importanceView === 'combined'
@@ -159,7 +159,7 @@ export default function FeatureLabPage({ features, pca }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
                   <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                   <YAxis type="category" dataKey="raw_feature" width={120} tick={{ fill: '#cbd5e1', fontSize: 10 }} stroke="#334155" />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                  <Tooltip {...DARK_TOOLTIP_STYLE} />
                   <Bar dataKey="importance_mean" name="Mean F1 Drop" fill="#fbbf24" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -213,7 +213,7 @@ export default function FeatureLabPage({ features, pca }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                 <XAxis dataKey="components" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                 <YAxis domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Line type="monotone" dataKey="cumulative_variance" name="Cumulative Variance" stroke="#22d3ee" strokeWidth={2.5} dot={false} />
                 <Bar dataKey="individual_variance" name="Component Variance" fill="#a78bfa" />
@@ -233,7 +233,7 @@ export default function FeatureLabPage({ features, pca }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                 <XAxis type="number" dataKey="pc1" name="PC1" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                 <YAxis type="number" dataKey="pc2" name="PC2" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Scatter name="Zero Property Damage" data={pcaZero} fill="#64748b" fillOpacity={0.45} />
                 <Scatter name="Positive Property Damage" data={pcaPositive} fill="#22d3ee" fillOpacity={0.7} />
@@ -256,7 +256,7 @@ export default function FeatureLabPage({ features, pca }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                 <XAxis dataKey="model" tick={{ fill: '#cbd5e1', fontSize: 10 }} stroke="#334155" />
                 <YAxis domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Bar dataKey="original_f1" name={`Original (${pca.original_dimensions}d) F1`} fill="#22d3ee" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="pca_f1" name={`With PCA (${pca.components_95_var}d) F1`} fill="#a78bfa" radius={[3, 3, 0, 0]} />

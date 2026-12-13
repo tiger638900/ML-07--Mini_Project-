@@ -22,7 +22,7 @@ import {
   YAxis,
 } from 'recharts';
 import { api } from '../services/api';
-import { MODEL_PALETTE, formatMetric, formatNumber, formatUsd } from '../utils/formatters';
+import { DARK_TOOLTIP_STYLE, MODEL_PALETTE, formatMetric, formatNumber, formatUsd } from '../utils/formatters';
 
 const TABS = [
   { id: 'metrics', label: 'Metrics' },
@@ -229,7 +229,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
                 <XAxis type="number" domain={[0, 1.05]} tick={{ fill: '#94a3b8', fontSize: 11 }} stroke="#334155" />
                 <YAxis type="category" dataKey="name" width={210} tick={{ fill: '#cbd5e1', fontSize: 11 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '12px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Bar dataKey="value" radius={[0, 5, 5, 0]} barSize={20}>
                   {metricBarData.map((entry) => (
                     <Cell key={entry.slug} fill={entry.is_champion ? '#22d3ee' : entry.color} />
@@ -280,7 +280,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                   <PolarGrid stroke="#334155" />
                   <PolarAngleAxis dataKey="metric" tick={{ fill: '#cbd5e1', fontSize: 12 }} />
                   <PolarRadiusAxis domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '12px' }} />
+                  <Tooltip {...DARK_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   {radarSlugs.map((slug, idx) => {
                     const m = models.find((x) => x.slug === slug);
@@ -325,7 +325,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                   <XAxis dataKey="name" angle={-32} textAnchor="end" interval={0} height={80} tick={{ fill: '#cbd5e1', fontSize: 10 }} stroke="#334155" />
                   <YAxis domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 11 }} stroke="#334155" />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                  <Tooltip {...DARK_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Bar dataKey="mean_f1" name="CV Mean F1" fill="#22d3ee" radius={[3, 3, 0, 0]} />
                   <Bar dataKey="mean_roc_auc" name="CV Mean ROC-AUC" fill="#a78bfa" radius={[3, 3, 0, 0]} />
@@ -417,7 +417,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                     tick={{ fill: '#94a3b8', fontSize: 11 }}
                     stroke="#334155"
                   />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                  <Tooltip {...DARK_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   {rocSlugs.map((slug, idx) => {
                     const m = models.find((x) => x.slug === slug);
@@ -619,7 +619,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                     <XAxis type="number" dataKey="log_actual" name="log1p(Actual USD)" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                     <YAxis type="number" dataKey="log_predicted" name="log1p(Predicted USD)" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }}
+                      {...DARK_TOOLTIP_STYLE}
                       formatter={(v, n) => [Number(v).toFixed(2), n]}
                     />
                     <Scatter data={regModel.diagnostics.scatter_points} fill="#22d3ee" fillOpacity={0.65} />
@@ -637,7 +637,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis type="number" dataKey="log_predicted" name="log1p(Predicted)" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                     <YAxis type="number" dataKey="log_residual" name="log1p Residual" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                    <Tooltip {...DARK_TOOLTIP_STYLE} />
                     <Scatter data={regModel.diagnostics.scatter_points} fill="#fbbf24" fillOpacity={0.65} />
                   </ScatterChart>
                 </ResponsiveContainer>
@@ -652,7 +652,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis dataKey="bin_center" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                    <Tooltip {...DARK_TOOLTIP_STYLE} />
                     <Bar dataKey="count" name="Events" fill="#a78bfa" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -667,7 +667,7 @@ export default function ModelArenaPage({ classification, regression, forcedTab }
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis dataKey="bucket" tick={{ fill: '#94a3b8', fontSize: 9 }} stroke="#334155" />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                    <Tooltip {...DARK_TOOLTIP_STYLE} />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
                     <Bar dataKey="actual_count" name="Actual Reported" fill="#22d3ee" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="predicted_count" name="Model Estimated" fill="#fbbf24" radius={[3, 3, 0, 0]} />

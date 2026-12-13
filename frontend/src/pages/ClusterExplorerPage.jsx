@@ -16,7 +16,27 @@ import {
   YAxis,
 } from 'recharts';
 import { api } from '../services/api';
-import { CLUSTER_COLORS, formatMetric, formatNumber } from '../utils/formatters';
+import { CLUSTER_COLORS, DARK_TOOLTIP_STYLE, formatMetric, formatNumber } from '../utils/formatters';
+
+function ClusterScatterTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const pt = payload[0]?.payload;
+  if (!pt) return null;
+  return (
+    <div className="bg-[#0b101b] border border-slate-700 rounded-lg px-3 py-2 text-xs shadow-xl text-slate-100 space-y-0.5">
+      <div className="font-semibold text-cyan-300">
+        {pt.cluster === -1 ? 'Noise / Outlier (-1)' : `Cluster ${pt.cluster}`}
+      </div>
+      <div className="text-slate-200">{pt.event_type}</div>
+      <div className="text-slate-400 text-[11px]">
+        {pt.state} · {pt.month}
+      </div>
+      <div className="font-mono text-[11px] text-slate-300 pt-0.5">
+        PC1: {Number(pt.pc1).toFixed(3)} · PC2: {Number(pt.pc2).toFixed(3)}
+      </div>
+    </div>
+  );
+}
 
 function WardDendrogramSvg({ dendrogram }) {
   if (!dendrogram?.icoord?.length) return null;
@@ -144,8 +164,8 @@ export default function ClusterExplorerPage({ clustering }) {
                     <XAxis type="number" dataKey="pc1" name="PC1" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                     <YAxis type="number" dataKey="pc2" name="PC2" tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }}
-                      formatter={(val, name) => [typeof val === 'number' ? val.toFixed(3) : val, name]}
+                      cursor={{ strokeDasharray: '3 3', stroke: '#475569' }}
+                      content={<ClusterScatterTooltip />}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
                     {groupedPoints.slice(0, 10).map(([clusterId, pts], idx) => (
@@ -171,7 +191,7 @@ export default function ClusterExplorerPage({ clustering }) {
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis dataKey="label" tick={{ fill: '#cbd5e1', fontSize: 10 }} stroke="#334155" />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                    <Tooltip {...DARK_TOOLTIP_STYLE} />
                     <Bar dataKey="count" name="Events" radius={[4, 4, 0, 0]}>
                       {activeMethod.cluster_sizes.map((entry, idx) => (
                         <Cell
@@ -233,7 +253,7 @@ export default function ClusterExplorerPage({ clustering }) {
                 <XAxis dataKey="k" tick={{ fill: '#94a3b8', fontSize: 11 }} stroke="#334155" />
                 <YAxis yAxisId="left" tick={{ fill: '#22d3ee', fontSize: 10 }} stroke="#334155" />
                 <YAxis yAxisId="right" orientation="right" domain={[0, 0.5]} tick={{ fill: '#a78bfa', fontSize: 10 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Line yAxisId="left" type="monotone" dataKey="inertia" name="Within-Cluster Inertia" stroke="#22d3ee" strokeWidth={2} />
                 <Line yAxisId="right" type="monotone" dataKey="silhouette" name="Silhouette Score" stroke="#a78bfa" strokeWidth={2} />
@@ -251,7 +271,7 @@ export default function ClusterExplorerPage({ clustering }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                 <XAxis dataKey="method" angle={-18} textAnchor="end" interval={0} height={60} tick={{ fill: '#cbd5e1', fontSize: 10 }} stroke="#334155" />
                 <YAxis domain={[0, 0.5]} tick={{ fill: '#94a3b8', fontSize: 10 }} stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }} />
+                <Tooltip {...DARK_TOOLTIP_STYLE} />
                 <Bar dataKey="silhouette" name="Silhouette Score" fill="#a78bfa" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
