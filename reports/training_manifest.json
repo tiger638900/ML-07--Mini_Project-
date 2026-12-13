@@ -1,0 +1,96 @@
+{
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-13T01:58:08.612214+00:00",
+  "dataset_filename": "StormEvents_details-ftp_v1.0_d2024_c20261119.csv",
+  "dataset_sha256": "ff0cf39f287f58b48eb23ebf3a9d2379f747009c02827de8c8e7d8d286e54d69",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "pandas": "3.0.6",
+    "numpy": "1.26.4",
+    "scikit_learn": "1.4.1.post1",
+    "scipy": "1.17.1",
+    "joblib": "1.5.3",
+    "fastapi": "0.110.0",
+    "pydantic": "2.6.4"
+  },
+  "summary": {
+    "classification_champion": {
+      "slug": "bagging",
+      "name": "Bagging Classifier",
+      "validation_f1": 0.7829,
+      "validation_roc_auc": 0.9384,
+      "validation_accuracy": 0.893,
+      "test_f1": 0.7983,
+      "test_roc_auc": 0.9356,
+      "test_accuracy": 0.8908,
+      "cv_mean_f1": 0.7707
+    },
+    "regression_champion": {
+      "slug": "poly_deg2",
+      "name": "Polynomial Regression (Degree 2)",
+      "validation_mae_usd": 710751.28,
+      "validation_rmse_usd": 11323961.33,
+      "validation_r2": 0.0001,
+      "validation_log_r2": 0.2798,
+      "test_mae_usd": 923500.13,
+      "test_rmse_usd": 10323183.04,
+      "test_r2": -0.0118
+    },
+    "clustering_selected_k": 7,
+    "pca_95_components": 34,
+    "pca_original_dimensions": 144,
+    "split_manifest": {
+      "random_seed": 42,
+      "grouping_column": "EPISODE_ID",
+      "excluded_unknown_damage_rows": 15046,
+      "classification_total_rows": 54756,
+      "classification": {
+        "train": {
+          "rows": 33066,
+          "episodes": 5014,
+          "positive_rows": 8494,
+          "zero_rows": 24572,
+          "positive_rate": 0.2569
+        },
+        "val": {
+          "rows": 10696,
+          "episodes": 1671,
+          "positive_rows": 2694,
+          "zero_rows": 8002,
+          "positive_rate": 0.2519
+        },
+        "test": {
+          "rows": 10994,
+          "episodes": 1672,
+          "positive_rows": 3072,
+          "zero_rows": 7922,
+          "positive_rate": 0.2794
+        }
+      },
+      "regression_total_rows": 14260,
+      "regression": {
+        "train": {
+          "rows": 8494,
+          "episodes": 1568,
+          "median_usd": 5000.0
+        },
+        "val": {
+          "rows": 2694,
+          "episodes": 524,
+          "median_usd": 5000.0
+        },
+        "test": {
+          "rows": 3072,
+          "episodes": 522,
+          "median_usd": 5000.0
+        }
+      },
+      "episode_overlap_checks": {
+        "train_val_overlap": 0,
+        "train_test_overlap": 0,
+        "val_test_overlap": 0
+      }
+    }
+  }
+}

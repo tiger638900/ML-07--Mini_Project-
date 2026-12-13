@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060913;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+}
+
+.vault-card {
+  @apply bg-[#0d1424]/95 border border-slate-800/80 rounded-xl shadow-lg shadow-black/30 transition-all duration-200;
+}
+
+.vault-card-hover {
+  @apply vault-card hover:border-cyan-500/40 hover:shadow-cyan-950/30;
+}

@@ -1,0 +1,18 @@
+Model,Family,Champion,TrainSamples,ScoreType,Val_Accuracy,Val_Balanced_Acc,Val_Precision,Val_Recall,Val_F1,Val_ROC_AUC,CV_Mean_F1,CV_Std_F1,Test_F1,Test_ROC_AUC,TrainTimeSec
+Majority Class Baseline,Baseline,False,33066,probability,0.7481,0.5,0.0,0.0,0.0,0.5,0.0,0.0,0.0,0.5,0.001
+Logistic Regression,Linear,False,33066,probability,0.8567,0.8252,0.6972,0.7617,0.728,0.9202,0.7345,0.0182,0.7289,0.9207,0.576
+Logistic Regression (PCA),Linear + PCA,False,33066,probability,0.8346,0.7911,0.6614,0.7034,0.6818,0.8714,0.6747,0.0167,0.6411,0.8573,0.297
+KNN (Scaled),Instance-Based,False,33066,probability,0.8442,0.7804,0.7069,0.6518,0.6783,0.8861,0.6549,0.0175,0.665,0.8882,0.004
+KNN (Unscaled),Instance-Based,False,33066,probability,0.8467,0.7684,0.7357,0.6106,0.6673,0.8876,0.6559,0.0169,0.6925,0.8956,0.005
+Gaussian Naive Bayes,Probabilistic,False,33066,probability,0.6018,0.7248,0.385,0.9725,0.5516,0.7353,0.5624,0.0113,0.5901,0.7442,0.066
+Multinomial Naive Bayes,Probabilistic,False,33066,probability,0.8137,0.7808,0.6113,0.7146,0.6589,0.8871,0.6529,0.0163,0.6564,0.8852,0.012
+Linear SVM,Support Vector,False,33066,decision_margin,0.8573,0.8249,0.6997,0.7595,0.7284,0.9188,0.7385,0.0133,0.7272,0.918,0.291
+Polynomial Kernel SVM,Support Vector,False,8000,decision_margin,0.8598,0.8157,0.7193,0.7268,0.723,0.8982,0.7204,0.0297,0.7013,0.8978,1.357
+RBF Kernel SVM,Support Vector,False,8000,decision_margin,0.8573,0.809,0.7191,0.7116,0.7153,0.902,0.7207,0.033,0.716,0.9043,1.317
+Sigmoid Kernel SVM,Support Vector,False,8000,decision_margin,0.7596,0.6748,0.5237,0.5037,0.5135,0.6987,0.4672,0.043,0.4825,0.668,1.447
+Decision Tree Classifier,Tree-Based,False,33066,probability,0.8851,0.8448,0.7765,0.7635,0.77,0.9207,0.7401,0.0113,0.7791,0.9143,0.333
+Bagging Classifier,Ensemble,True,33066,probability,0.893,0.8508,0.8009,0.7658,0.7829,0.9384,0.7707,0.0168,0.7983,0.9356,6.33
+Random Forest Classifier,Ensemble,False,33066,probability,0.8857,0.8385,0.7901,0.7435,0.7661,0.9343,0.732,0.0129,0.7352,0.9349,0.689
+AdaBoost Classifier,Ensemble,False,33066,probability,0.833,0.7514,0.7014,0.5869,0.639,0.8715,0.6141,0.0431,0.6041,0.8732,4.137
+Gradient Boosting Classifier,Ensemble,False,33066,probability,0.8811,0.8404,0.7669,0.7584,0.7626,0.9356,0.7585,0.0202,0.7549,0.9359,9.88
+MLP Neural Network,Neural Network,False,33066,probability,0.8723,0.8371,0.7371,0.7661,0.7514,0.9231,0.7227,0.0162,0.7481,0.9263,6.173
