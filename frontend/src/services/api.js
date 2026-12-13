@@ -10,6 +10,7 @@ const STATIC_MAP = {
   '/clustering/results': '/static-api/clustering.json',
   '/features/importance': '/static-api/features_importance.json',
   '/features/pca': '/static-api/features_pca.json',
+  '/dataset/usa-3d': '/static-api/usa_3d_map.json',
 };
 
 async function request(path, options = {}) {
@@ -37,6 +38,7 @@ export const api = {
   getDatasetStats: () => request('/dataset/stats'),
   getDatasetPreview: (limit = 50) => request(`/dataset/preview?limit=${limit}`),
   getDatasetAudit: () => request('/dataset/audit'),
+  getUsa3dMap: () => request('/dataset/usa-3d'),
   getClassification: () => request('/models/classification'),
   getRegression: () => request('/models/regression'),
   getRocCurves: () => request('/models/roc'),

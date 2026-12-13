@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, BarChart3, CheckCircle2, FileText, GitBranch, Layers, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { Award, BarChart3, CheckCircle2, FileText, GitBranch, Globe, Layers, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import { formatNumber, formatUsd } from '../utils/formatters';
 
 export default function PanelsGuidePage({ overview }) {
@@ -41,6 +41,11 @@ export default function PanelsGuidePage({ overview }) {
       icon: Sparkles,
       title: 'Features',
       desc: 'Correlation, Mutual Information, group-safe Forward/Backward Selection, L1 & RF Gini importance, Validation Permutation Importance, and PCA (144 → 34 dims, 95.1% variance).',
+    },
+    {
+      icon: Globe,
+      title: 'USA 3D Map',
+      desc: 'Interactive Three.js 3D extruded USA terrain showing state-level property damage & event elevation, 3,200 real coordinate spikes, $1M+ pulsing rings, and animated NOAA episode arcs.',
     },
   ];
 

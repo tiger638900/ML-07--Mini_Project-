@@ -28,6 +28,7 @@ def export_static_api() -> Path:
         "clustering.json": get_clustering_results(),
         "features_importance.json": get_feature_importance(),
         "features_pca.json": get_pca_results(),
+        "usa_3d_map.json": json.loads((REPORTS_DIR / "usa_3d_map.json").read_text(encoding="utf-8")),
     }
 
     for filename, data in payloads.items():

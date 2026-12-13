@@ -192,6 +192,11 @@ def get_dataset_audit():
     }
 
 
+@router.get("/dataset/usa-3d")
+def get_usa_3d_map():
+    return _require_report("usa_3d_map.json")
+
+
 @router.get("/models/classification")
 def get_classification_models():
     return _require_report("classification_report.json")

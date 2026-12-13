@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BarChart3,
   ClipboardList,
+  Globe,
   Layers,
   LineChart,
   Sparkles,
@@ -18,6 +19,8 @@ import ModelArenaPage from './pages/ModelArenaPage';
 import PanelsGuidePage from './pages/PanelsGuidePage';
 import { api } from './services/api';
 
+const Usa3DMapPage = lazy(() => import('./pages/Usa3DMapPage'));
+
 const TABS = [
   { id: 'metrics', label: 'Metrics', icon: BarChart3 },
   { id: 'radar', label: 'Radar', icon: Star },
@@ -26,6 +29,7 @@ const TABS = [
   { id: 'regression', label: 'Regression', icon: TrendingUp },
   { id: 'clusters', label: 'Clusters', icon: Layers },
   { id: 'features', label: 'Features', icon: Sparkles },
+  { id: 'usa3d', label: 'USA 3D Map', icon: Globe },
   { id: 'guide', label: 'Panels Guide', icon: ClipboardList },
 ];
 
@@ -37,6 +41,7 @@ export default function App() {
   const [clustering, setClustering] = useState(null);
   const [features, setFeatures] = useState(null);
   const [pca, setPca] = useState(null);
+  const [usa3d, setUsa3d] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -68,6 +73,12 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (activeTab === 'usa3d' && !usa3d) {
+      api.getUsa3dMap().then(setUsa3d).catch((err) => setError(err.message));
+    }
+  }, [activeTab, usa3d]);
+
   return (
     <Layout>
       <div className="space-y-5">
@@ -80,7 +91,7 @@ export default function App() {
         {/* Six Horizontal Top-Accented KPI Cards */}
         <KpiStrip kpis={overview?.kpis} />
 
-        {/* Clean Underline Tab Strip matching reference screenshot */}
+        {/* Clean Underline Tab Strip */}
         <div className="border-b border-slate-800/90 flex items-center gap-1 overflow-x-auto no-scrollbar">
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;
@@ -120,6 +131,18 @@ export default function App() {
         {activeTab === 'clusters' && <ClusterExplorerPage clustering={clustering} />}
 
         {activeTab === 'features' && <FeatureLabPage features={features} pca={pca} />}
+
+        {activeTab === 'usa3d' && (
+          <Suspense
+            fallback={
+              <div className="bg-[#111827] border border-slate-800 rounded-xl p-10 text-center text-slate-400 text-sm">
+                Initializing Three.js 3D USA Engine...
+              </div>
+            }
+          >
+            <Usa3DMapPage mapData={usa3d} />
+          </Suspense>
+        )}
 
         {activeTab === 'guide' && <PanelsGuidePage overview={overview} />}
       </div>
